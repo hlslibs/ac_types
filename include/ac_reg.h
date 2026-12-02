@@ -2,11 +2,11 @@
  *                                                                        *
  *  Algorithmic C (tm) Datatypes                                          *
  *                                                                        *
- *  Software Version: 2026.3                                              *
+ *  Software Version: 2026.4                                              *
  *                                                                        *
- *  Release Date    : Tue Nov 17 14:04:57 PST 2026                        *
+ *  Release Date    : Sun Nov 29 00:09:39 PST 2026                        *
  *  Release Type    : Production Release                                  *
- *  Release Build   : 2026.3.2                                            *
+ *  Release Build   : 2026.4.0                                            *
  *                                                                        *
  *  Copyright 2022 Siemens                                                *
  *                                                                        *

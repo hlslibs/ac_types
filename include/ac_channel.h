@@ -2,11 +2,11 @@
  *                                                                        *
  *  Algorithmic C (tm) Datatypes                                          *
  *                                                                        *
- *  Software Version: 2026.3                                              *
+ *  Software Version: 2026.4                                              *
  *                                                                        *
- *  Release Date    : Tue Nov 17 14:04:57 PST 2026                        *
+ *  Release Date    : Sun Nov 29 00:09:39 PST 2026                        *
  *  Release Type    : Production Release                                  *
- *  Release Build   : 2026.3.2                                            *
+ *  Release Build   : 2026.4.0                                            *
  *                                                                        *
  *  Copyright 2020 Siemens                                                *
  *                                                                        *
@@ -148,7 +148,6 @@ public:
     chan.incr_size_call_count();
     return chan.size();
   }
-  unsigned int data_count() { return chan.size(); }
   bool empty() { return chan.empty(); }
 
   // Return true if channel has at least k entries
@@ -615,7 +614,6 @@ private:
     inline bool empty() { return f->empty(); }
     inline bool available(unsigned int k) const { return f->available(k); }
     inline unsigned int size() const { return f->size(); }
-    inline unsigned int data_count() const { return f->size(); }
     inline bool almost_full() const { return f->almost_full(); }
     inline bool prog_full(int prog_full_threshold) const { return f->prog_full(prog_full_threshold); }
     inline bool almost_empty() const { return f->almost_empty(); }

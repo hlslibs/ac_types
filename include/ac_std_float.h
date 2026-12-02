@@ -2,11 +2,11 @@
  *                                                                        *
  *  Algorithmic C (tm) Datatypes                                          *
  *                                                                        *
- *  Software Version: 2026.3                                              *
+ *  Software Version: 2026.4                                              *
  *                                                                        *
- *  Release Date    : Tue Nov 17 14:04:57 PST 2026                        *
+ *  Release Date    : Sun Nov 29 00:09:39 PST 2026                        *
  *  Release Type    : Production Release                                  *
- *  Release Build   : 2026.3.2                                            *
+ *  Release Build   : 2026.4.0                                            *
  *                                                                        *
  *  Copyright 2022 Siemens                                                *
  *                                                                        *
@@ -419,6 +419,7 @@ namespace ac_private {
 template<int W, int E>
 class ac_std_float {
 __AC_DATA_PRIVATE
+  static_assert(W > E+1, "Invalid widths: Floating-point total width (W) must be greater than exponent width (E) plus one.");
   ac_int<W,true> d;
 public:
   template<typename T>
@@ -1061,13 +1062,13 @@ public:
   template<ac_q_mode QR, bool No_SubNormals, bool Effective_Add=false, ac_std_float_sat_mode Saturate=NonSat>
   ac_std_float add(const ac_std_float &op2) const {
 #ifndef AC_STD_FLOAT_ADD_OVERRIDE
-  #ifdef AC_STD_FLOAT_OPT
-    ac_std_float r;
-    r.set_data(float_synthlib::add<QR, No_SubNormals, E, W, Effective_Add>(data_ac_int(), op2.data_ac_int()));
-    return r;
+  #ifdef AC_STD_FLOAT_ARCHITECTURE_SELECTION
+    return add_selection<W,E,QR,No_SubNormals,Effective_Add,Saturate>(*this, op2);
   #else
-    #ifdef AC_STD_FLOAT_ARCHITECTURE_SELECTION
-      return add_selection<W,E,QR,No_SubNormals,Effective_Add,Saturate>(*this, op2);
+    #ifdef AC_STD_FLOAT_OPT
+      ac_std_float r;
+      r.set_data(float_synthlib::add<QR, No_SubNormals, E, W, Effective_Add>(data_ac_int(), op2.data_ac_int()));
+      return r;
     #else
       return add_generic<QR,No_SubNormals,Effective_Add,Saturate>(op2);
     #endif
@@ -1351,17 +1352,17 @@ public:
   template<ac_q_mode QR, bool No_SubNormals, ac_std_float_sat_mode Saturate=NonSat>
   ac_std_float div(const ac_std_float &op2) const {
 #ifndef AC_STD_FLOAT_DIV_OVERRIDE
-#ifdef AC_STD_FLOAT_OPT
-    ac_std_float r;
-    r.set_data(float_synthlib::div<QR, No_SubNormals, E, W>(data_ac_int(), op2.data_ac_int()));
-    return r;
-#else
-    #ifdef AC_STD_FLOAT_ARCHITECTURE_SELECTION
-      return div_selection<W,E,QR,No_SubNormals,Saturate>(*this, op2);
+  #ifdef AC_STD_FLOAT_ARCHITECTURE_SELECTION
+    return div_selection<W,E,QR,No_SubNormals,Saturate>(*this, op2);
+  #else
+    #ifdef AC_STD_FLOAT_OPT
+      ac_std_float r;
+      r.set_data(float_synthlib::div<QR, No_SubNormals, E, W>(data_ac_int(), op2.data_ac_int()));
+      return r;
     #else
       return div_generic<QR,No_SubNormals,Saturate>(op2);
     #endif
-#endif
+  #endif
 #else
     return AC_STD_FLOAT_OVERRIDE_NS AC_STD_FLOAT_DIV_OVERRIDE<QR,No_SubNormals>(*this, op2);
 #endif
@@ -1500,11 +1501,17 @@ public:
   template<ac_q_mode QR, bool No_SubNormals, ac_std_float_sat_mode Saturate=NonSat>
   ac_std_float fma(const ac_std_float &op2, const ac_std_float &op3) const {
 #ifndef AC_STD_FLOAT_FMA_OVERRIDE
-    #ifdef AC_STD_FLOAT_ARCHITECTURE_SELECTION
-      return fma_selection<W,E,QR,No_SubNormals,Saturate>(*this, op2, op3);
+  #ifdef AC_STD_FLOAT_ARCHITECTURE_SELECTION
+    return fma_selection<W,E,QR,No_SubNormals,Saturate>(*this, op2, op3);
+  #else
+    #ifdef AC_STD_FLOAT_OPT
+      ac_std_float r;
+      r.set_data(float_synthlib::fma<QR, No_SubNormals, E, W>(data_ac_int(), op2.data_ac_int(), op3.data_ac_int()));
+      return r;
     #else
       return fma_generic<QR,No_SubNormals,Saturate>(op2,op3);
     #endif
+  #endif
 #else
     return AC_STD_FLOAT_OVERRIDE_NS AC_STD_FLOAT_FMA_OVERRIDE<QR,No_SubNormals>(*this,op2,op3);
 #endif
@@ -1580,17 +1587,17 @@ public:
   template<ac_q_mode QR, bool No_SubNormals, ac_std_float_sat_mode Saturate=NonSat>
   ac_std_float sqrt() const {
 #ifndef AC_STD_FLOAT_SQRT_OVERRIDE
-#ifdef AC_STD_FLOAT_OPT
-    ac_std_float r;
-    r.set_data(float_synthlib::sqrt<QR, No_SubNormals, E, W>(data_ac_int()));
-    return r;
-#else
-    #ifdef AC_STD_FLOAT_ARCHITECTURE_SELECTION
-      return sqrt_selection<W,E,QR,No_SubNormals,Saturate>(*this);
+  #ifdef AC_STD_FLOAT_ARCHITECTURE_SELECTION
+    return sqrt_selection<W,E,QR,No_SubNormals,Saturate>(*this);
+  #else
+    #ifdef AC_STD_FLOAT_OPT
+      ac_std_float r;
+      r.set_data(float_synthlib::sqrt<QR, No_SubNormals, E, W>(data_ac_int()));
+      return r;
     #else
       return sqrt_generic<QR,No_SubNormals,Saturate>();
     #endif
-#endif
+  #endif
 #else
     return AC_STD_FLOAT_OVERRIDE_NS AC_STD_FLOAT_SQRT_OVERRIDE<QR,No_SubNormals>(*this);
 #endif

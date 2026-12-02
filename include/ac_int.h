@@ -2,11 +2,11 @@
  *                                                                        *
  *  Algorithmic C (tm) Datatypes                                          *
  *                                                                        *
- *  Software Version: 2026.3                                              *
+ *  Software Version: 2026.4                                              *
  *                                                                        *
- *  Release Date    : Tue Nov 17 14:04:57 PST 2026                        *
+ *  Release Date    : Sun Nov 29 00:09:39 PST 2026                        *
  *  Release Type    : Production Release                                  *
- *  Release Build   : 2026.3.2                                            *
+ *  Release Build   : 2026.4.0                                            *
  *                                                                        *
  *  Copyright 2022 Siemens                                                *
  *                                                                        *
@@ -811,7 +811,7 @@ namespace ac_private {
     for (int i=0; i < Q; i++)
       q[i] = 0;
     for (int i=0; i < R; i++)
-      r[i] = n[i];
+      r[i] = (i < N) ? n[i] : 0; // Ternary condition avoids OOB accesses on n.
     // write most significant "words" into d1
     bool d_mss_odd = (bool) (d[d_msi] >> w1_length);
     int d_mss= 2*d_msi + d_mss_odd;  // index to most significant short (16-bit)
@@ -974,7 +974,10 @@ namespace ac_private {
         iv_neg<N2, Nr>(remainder, r);
       else {
         iv_copy<AC_MIN(N2,Nr)>(remainder, r);
-        iv_extend<Nr-N2>(r+N2, Num_s && r[N2-1] < 0 ? ~0 : 0);
+        // This condition should avoid OOB violations when trying to access r[N2-1] below.
+        // The iv_extend functions won't do anything if Nr <= N2 anyway.
+        if (Nr > N2)
+          iv_extend<Nr-N2>(r+N2, Num_s && r[N2-1] < 0 ? ~0 : 0);
       }
     }
   }
